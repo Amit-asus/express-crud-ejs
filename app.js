@@ -1,0 +1,22 @@
+const http = require("http");
+const express = require("express");
+const bodyParser = require("body-parser");
+const adminRoutes = require("./routes/admin");
+const shopRoutes = require("./routes/shop");
+const path = require("path");
+const { get404 } = require("./controllers/error");
+
+const app = express();
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "public")));
+
+//setting the template engine
+app.set("view engine", "ejs");
+//where to find the templates
+app.set("views", "views");
+app.use("/admin", adminRoutes.routes);
+app.use(shopRoutes);
+
+app.use(get404);
+
+app.listen(3000);

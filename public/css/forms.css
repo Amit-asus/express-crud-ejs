@@ -1,0 +1,45 @@
+.product-form {
+  max-width: 60%;
+}
+.form-control {
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column; /* Stack label, input, textarea vertically */
+}
+
+.form-control label {
+  font-weight: bold; /* Make label stand out */
+  margin-bottom: 0.5rem; /* More space below label */
+  color: #333; /* Darker text */
+}
+
+.form-control input,
+.form-control textarea {
+  border: 1px solid #ccc; /* Softer border */
+  padding: 0.5rem; /* Add space inside input */
+  font: inherit; /* Keep consistent font */
+  border-radius: 4px; /* More rounded corners */
+  transition: border-color 0.3s, box-shadow 0.3s; /* Smooth animation */
+}
+
+.form-control input:focus,
+.form-control textarea:focus {
+  border-color: #00695c; /* Green border on focus */
+  outline: none; /* Remove default blue outline */
+  box-shadow: 0 0 5px rgba(0, 105, 92, 0.5); /* Glow effect */
+}
+
+.btn {
+  background-color: #00695c; /* Teal button */
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 0.3s;
+}
+
+.btn:hover {
+  background-color: #004d40; /* Darker teal on hover */
+}
