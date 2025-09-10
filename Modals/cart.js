@@ -1,4 +1,4 @@
-const fs = require("fs").promises;
+const fs = require("fs");
 const path = require("path");
 // const getProductsFromFile = require("../utils/getProductsFromFile"); // unused - remove or use
 
@@ -122,12 +122,20 @@ class Cart {
   }
 
   static getCart(cb) {
-    fs.readFile(p, (err, filContent) => {
-      const cart = JSON.parse(filContent);
+    console.log("getCard_inside_static" ,Cart.filePath )
+    fs.readFile(Cart.filePath, (err, fileContent) => {
+      console.log("err", err)
       if (err) {
+        // file not found or some other error
         cb(null);
       } else {
-        cb(cart);
+        try {
+          const cart = JSON.parse(fileContent);
+          cb(cart);
+        } catch (parseErr) {
+          // JSON invalid or corrupted
+          cb(null);
+        }
       }
     });
   }

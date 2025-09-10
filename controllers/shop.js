@@ -3,7 +3,6 @@ const Cart = require("../Modals/cart.js");
 
 exports.getProducts = async (req, res, next) => {
   const products = await Product.fetchAll();
-  console.log("inside_getProduces", products);
   res.render("shop/product-list", {
     products: products,
     pageTitle: "shop",
@@ -26,7 +25,6 @@ exports.getProduct = (req, res, next) => {
 };
 
 exports.postCart = (req, res, next) => {
-  //getting from the hidden field
   const prodId = req.body.productId;
   if (!prodId) {
     return res.redirect("/cart");
@@ -39,7 +37,6 @@ exports.postCart = (req, res, next) => {
 
 exports.getIndex = async (req, res, next) => {
   const products = await Product.fetchAll();
-  console.log("inside_getProduces", products);
   res.render("shop/index", {
     products: products,
     pageTitle: "shop",
@@ -51,25 +48,40 @@ exports.getIndex = async (req, res, next) => {
 };
 
 exports.getCart = async (req, res, next) => {
-  Cart.getCart((cart) => {
-    Product.fetchAll((products) => {
-      const cartProducts = [];
-      for (let product of products) {
+  try {
+    const cart = await new Promise((resolve) => {
+      Cart.getCart((c) => resolve(c));
+    });
+
+    const products = await Product.fetchAll();
+
+    const cartProducts = [];
+
+    if (cart && Array.isArray(cart.products)) {
+      for (const product of products) {
         const cartProductData = cart.products.find(
           (prod) => prod.id === product.id
         );
+
         if (cartProductData) {
-          cartProducts.push({ productData: product, qty: cartProductData.qty });
+          cartProducts.push({
+            productData: product,
+            qty: cartProductData.qty,
+          });
         }
       }
-      res.render("shop/cart", {
-        path: "/cart",
-        pageTitle: "Your Cart",
-        products: cartProducts,
-      });
+    }
+
+    return res.render("shop/cart", {
+      path: "/cart",
+      pageTitle: "Your Cart",
+      products: cartProducts,
     });
-  });
+  } catch (err) {
+    return res.status(500).send("Server error while fetching cart.");
+  }
 };
+
 
 exports.getCheckout = async (req, res, next) => {
   res.render("shop/checkout", {
