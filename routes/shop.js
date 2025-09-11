@@ -11,6 +11,7 @@ const {
   getOrders,
   getProduct,
   postCart,
+  postCartDeleteProduct,
 } = require("../controllers/shop");
 
 router.get("/", getIndex);
@@ -20,5 +21,6 @@ router.post("/cart", postCart);
 router.get("/checkout", getCheckout);
 router.get("/cart", getCart);
 router.get("/orders", getOrders);
+router.post("/cart-delete-item", postCartDeleteProduct);
 
 module.exports = router;

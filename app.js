@@ -5,11 +5,20 @@ const adminRoutes = require("./routes/admin");
 const shopRoutes = require("./routes/shop");
 const path = require("path");
 const { get404 } = require("./controllers/error");
+const db = require("./utils/database");
+console.log("we got the db as", db);
 
 const app = express();
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 
+db.execute("select * from products")
+  .then((data) => {
+    console.log("we got data is :", data);
+  })
+  .catch((err) => {
+    console.log("we got an error", err);
+  });
 //setting the template engine
 app.set("view engine", "ejs");
 //where to find the templates

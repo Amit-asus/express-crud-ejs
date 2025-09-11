@@ -82,7 +82,6 @@ exports.getCart = async (req, res, next) => {
   }
 };
 
-
 exports.getCheckout = async (req, res, next) => {
   res.render("shop/checkout", {
     path: "/checkout",
@@ -94,5 +93,14 @@ exports.getOrders = async (req, res, next) => {
   res.render("shop/orders", {
     path: "/orders",
     pageTitle: "Your Orders",
+  });
+};
+
+exports.postCartDeleteProduct = async (req, res, next) => {
+  const productId = req.body.productId;
+  console.log("productId2134", productId)
+  const product = Product.findById(productId, (pro) => {
+    Cart.deleteProduct(productId, pro.price);
+    res.redirect("/cart");
   });
 };

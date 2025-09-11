@@ -1,9 +1,4 @@
 {
-  "products": [
-    {
-      "id": "0.7817935802355254",
-      "qty": 1
-    }
-  ],
-  "totalPrice": 500
+  "products": [],
+  "totalPrice": 0
 }

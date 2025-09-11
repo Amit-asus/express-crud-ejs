@@ -20,10 +20,18 @@
         <div class="card__content">
           <h2 class="product__price"><%= p.productData.price %></h2>
           <p class="product__description"><%= p.productData.description %></p>
+          <h2 class="product__price">Product Quantity : <%= p.qty %></h2>
         </div>
 
         <div class="card__actions">
-          <a href="/products/<%= p.productData.id %>" class="btn">Details</a>
+          <form action="/cart-delete-item" method="POST">
+            <input
+              type="hidden"
+              name="productId"
+              value="<%= p.productData.id %>"
+            />
+            <button class="btn" type="submit">Remove From Cart</button>
+          </form>
         </div>
       </article>
       <% }) %>

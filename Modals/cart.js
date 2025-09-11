@@ -51,10 +51,19 @@ class Cart {
     const filePath = Cart.filePath;
 
     try {
-      const fileContent = await fs.readFile(filePath, "utf8").catch(() => "");
-      const parsed = fileContent
-        ? JSON.parse(fileContent)
-        : { products: [], totalPrice: 0 };
+      // read file (use fs.promises when fs is required as 'fs')
+      let fileContent = "";
+      try {
+        fileContent = await fs.promises.readFile(filePath, "utf8");
+      } catch (readErr) {
+        // file missing or unreadable -> treat as empty cart
+        fileContent = "";
+      }
+
+      const parsed =
+        fileContent && fileContent.trim().length > 0
+          ? JSON.parse(fileContent)
+          : { products: [], totalPrice: 0 };
 
       const products = Array.isArray(parsed.products) ? parsed.products : [];
       let totalPrice = Number(parsed.totalPrice) || 0;
@@ -63,6 +72,7 @@ class Cart {
         (p) => String(p.id) === String(id)
       );
       if (productIndex === -1) {
+        // product not in cart — nothing to change
         return { products, totalPrice };
       }
 
@@ -91,10 +101,11 @@ class Cart {
         totalPrice: updatedTotal,
       };
 
-      await fs
+      // ensure directory exists, then write file using promise API
+      await fs.promises
         .mkdir(path.dirname(filePath), { recursive: true })
         .catch(() => {});
-      await fs.writeFile(
+      await fs.promises.writeFile(
         filePath,
         JSON.stringify(updatedCart, null, 2),
         "utf8"
@@ -121,23 +132,24 @@ class Cart {
     }
   }
 
-  static getCart(cb) {
-    console.log("getCard_inside_static" ,Cart.filePath )
-    fs.readFile(Cart.filePath, (err, fileContent) => {
-      console.log("err", err)
-      if (err) {
-        // file not found or some other error
-        cb(null);
-      } else {
-        try {
-          const cart = JSON.parse(fileContent);
-          cb(cart);
-        } catch (parseErr) {
-          // JSON invalid or corrupted
+  static async getCart(cb) {
+    try {
+      await fs.readFile(Cart.filePath, (err, fileContent) => {
+        if (err) {
           cb(null);
+        } else {
+          try {
+            const cart = JSON.parse(fileContent);
+            cb(cart);
+          } catch (parseErr) {
+            // JSON invalid or corrupted
+            cb(null);
+          }
         }
-      }
-    });
+      });
+    } catch (error) {
+      console.log("error_getCard_inside_static");
+    }
   }
 }
 
