@@ -10,10 +10,10 @@ exports.getAddProduct = (req, res, next) => {
   });
 };
 
-exports.postAddProducts = (req, res, next) => {
+exports.postAddProducts = async (req, res, next) => {
   const { title, imageUrl, description, price } = req.body;
   const product = new Product(null, title, imageUrl, description, price);
-  product.save();
+  await product.save();
   res.redirect("/");
 };
 

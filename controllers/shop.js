@@ -2,46 +2,76 @@ const Product = require("../Modals/product");
 const Cart = require("../Modals/cart.js");
 
 exports.getProducts = async (req, res, next) => {
-  const products = await Product.fetchAll();
+  const [rows, fieldData] = await Product.fetchAll();
   res.render("shop/product-list", {
-    products: products,
+    products: rows,
     pageTitle: "shop",
     path: "/products",
-    hasProducts: products.length > 0,
+    hasProducts: rows.length > 0,
     activeShop: true,
     productCSS: true,
   });
 };
 
-exports.getProduct = (req, res, next) => {
+exports.getProduct = async (req, res, next) => {
   const prodId = req.params.productId;
-  Product.findById(prodId, (product) => {
+
+  try {
+    const product = await Product.findById(prodId);
+
+    if (!product) {
+      return res.status(404).render("404", { pageTitle: "Product not found" });
+    }
+
     res.render("shop/product-details", {
       product: product,
       pageTitle: product.title,
       path: "/products",
     });
-  });
+  } catch (error) {
+    console.error("Error fetching product:", err);
+  }
 };
 
-exports.postCart = (req, res, next) => {
-  const prodId = req.body.productId;
-  if (!prodId) {
+//TODO (recent made changes)
+exports.postCart = async (req, res, next) => {
+  try {
+    const rawId = req.body.productId;
+    if (!rawId) {
+      return res.redirect("/cart");
+    }
+
+    const prodId = Number(rawId); // convert to number if you use numeric IDs
+    if (Number.isNaN(prodId)) {
+      return res.status(400).send("Invalid product id");
+    }
+
+    const product = await Product.findById(prodId);
+    if (!product) {
+      return res.status(404).render("404", { pageTitle: "Product not found" });
+    }
+
+    const price = Number(product.price);
+    if (Number.isNaN(price)) {
+      return res.status(500).send("Invalid product price");
+    }
+    await Cart.addProduct(prodId, price);
+
     return res.redirect("/cart");
+  } catch (err) {
+    console.error("Error in postCart:", err);
   }
-  Product.findById(prodId, (product) => {
-    Cart.addProduct(prodId, product.price);
-  });
-  res.redirect("/cart");
 };
 
 exports.getIndex = async (req, res, next) => {
-  const products = await Product.fetchAll();
+  const [rows, fieldData] = await Product.fetchAll();
+  console.log("data we got is : ", rows);
+
   res.render("shop/index", {
-    products: products,
+    products: rows,
     pageTitle: "shop",
     path: "/",
-    hasProducts: products.length > 0,
+    hasProducts: rows.length > 0,
     activeShop: true,
     productCSS: true,
   });
@@ -98,7 +128,7 @@ exports.getOrders = async (req, res, next) => {
 
 exports.postCartDeleteProduct = async (req, res, next) => {
   const productId = req.body.productId;
-  console.log("productId2134", productId)
+  console.log("productId2134", productId);
   const product = Product.findById(productId, (pro) => {
     Cart.deleteProduct(productId, pro.price);
     res.redirect("/cart");

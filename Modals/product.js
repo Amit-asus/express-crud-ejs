@@ -1,7 +1,8 @@
-const fs = require("fs").promises;
-const path = require("path");
+const db = require("../utils/database");
 const getProductsFromFile = require("../utils/getProductsFromFile");
 const Cart = require("./cart");
+const fs = require("fs").promises;
+const path = require("path");
 
 class Product {
   // keep a single place for the file path
@@ -23,74 +24,39 @@ class Product {
   }
 
   async save() {
-    let products = [];
-
-    // ensure directory exists
     try {
-      await fs.mkdir(path.dirname(Product.filePath), { recursive: true });
-    } catch (err) {
-      console.error("error in creating the directory");
+      const [result] = await db.execute(
+        "INSERT INTO products (title, price, description, imageUrl) VALUES (?, ?, ?, ?)",
+        [this.title, this.price, this.description, this.imageUrl]
+      );
+
+      return result.insertId;
+    } catch (error) {
+      console.error("Error saving product:", error);
+      throw error; // let the caller decide how to handle it
     }
-
-    // Read existing products file (if exists & valid)
-    try {
-      const fileContent = await fs.readFile(Product.filePath, "utf-8");
-      if (fileContent && fileContent.trim().length > 0) {
-        try {
-          const parsed = JSON.parse(fileContent);
-          products = Array.isArray(parsed) ? parsed : [];
-        } catch (parseErr) {
-          console.warn(
-            "Warning: products.json contains invalid JSON. Overwriting with a fresh array."
-          );
-          products = [];
-        }
-      } else {
-        products = [];
-      }
-    } catch (readErr) {
-      products = [];
-    }
-
-    if (this.id) {
-      const idx = products.findIndex((p) => String(p.id) === String(this.id));
-      if (idx !== -1) {
-        products[idx] = { ...products[idx], ...this };
-      } else {
-        products.push(this);
-      }
-    } else {
-      this.id = Product.generateId();
-      products.push(this);
-    }
-
-    await fs.writeFile(
-      Product.filePath,
-      JSON.stringify(products, null, 2),
-      "utf-8"
-    );
-
-    return this;
   }
 
   static async fetchAll() {
     try {
-      const fileContent = await fs.readFile(Product.filePath, "utf-8");
-      if (!fileContent || fileContent.trim().length === 0) return [];
-      const parsed = JSON.parse(fileContent);
-      return Array.isArray(parsed) ? parsed : [];
+      return db.execute("SELECT * FROM products");
     } catch (err) {
-      // If file doesn't exist or JSON is invalid, return empty array
+      console.log("error in the fetchAll function in product modal", err);
       return [];
     }
   }
 
   //to find by id
-  static findById(id, cb) {
-    getProductsFromFile((products) => {
-      const product = products.find((p) => p.id == id);
-      cb(product);
-    });
+  static async findById(id, cb) {
+    try {
+      const [rows] = await db.execute("SELECT * FROM products WHERE id = ?", [
+        id,
+      ]);
+      return rows.length ? rows[0] : null;
+    } catch (error) {
+      console.error("DB error in Product.findById:", err);
+      throw err;
+    }
   }
 
   //delete
